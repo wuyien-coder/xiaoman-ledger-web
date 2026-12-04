@@ -1,0 +1,27 @@
+{
+  "name": "xiaoman-mastra-poc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "tsx src/verify.ts",
+    "verify:real": "tsx src/verify-real-api.ts",
+    "check:sandbox": "tsx src/check-sandbox-config.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "mastra build",
+    "dev": "mastra dev"
+  },
+  "dependencies": {
+    "@mastra/core": "^1.87.0",
+    "@mastra/deployer-sandbox": "^0.3.31",
+    "@mastra/e2b": "^0.18.2",
+    "@mastra/memory": "^1.42.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "mastra": "^1.41.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

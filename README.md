@@ -76,3 +76,8 @@ git tag web-v1.1.0
 - 局域网 IP 变化后重新运行 `bash web-https/gen-certs.sh <新IP>` 即可；根证书不变，不需要在手机上重装。
 - 旧方式 `http://<IP>:8765/` 仍可用于页面体验，但浏览器通常会拒绝非安全上下文的麦克风权限。
 - 本机 `127.0.0.1:8765` 可能被其他项目占用；HTTPS 端口 8443 与之互不干扰。
+
+
+## 智能体源码
+
+`agent/` 目录收录了 Mastra 智能体服务源码（问答/分析/记账工具、账本快照、长期记忆与 Harness 控制器）。模型密钥只在服务端 `.env` 中配置，仓库仅提供 `.env.example`。本地启动见 [agent/README.md](agent/README.md)；GitHub Pages 静态页不含后端，线上使用智能体需另行部署该服务。
