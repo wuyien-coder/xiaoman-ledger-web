@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>小满记账 · 轻一点，心里有数</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark">满</span>
+      <div><b>小满记账</b><span class="tagline">认真生活，也认真记账</span></div>
+    </div>
+    <div class="topbar-right">
+      <button class="conn" id="connPill" type="button" title="智能体连接状态">本地模式</button>
+      <select class="month" id="monthSelect" aria-label="选择月份"></select>
+    </div>
+  </header>
+
+  <main class="views" id="views">
+    <!-- 首页 -->
+    <section class="view" data-view="home">
+      <div class="summary">
+        <div class="sumtop"><span>本月结余</span><span class="live">仅保存在此浏览器</span></div>
+        <strong id="balance">¥ 0.00</strong>
+        <div class="totals">
+          <div><small>收入</small><b id="income">¥ 0.00</b></div>
+          <div><small>支出</small><b id="expense">¥ 0.00</b></div>
+          <div><small>笔数</small><b id="billCount">0</b></div>
+        </div>
+      </div>
+
+      <div class="card budget">
+        <div class="cardhead">
+          <div><b>本月预算</b><small>给日常留一点余地</small></div>
+          <div class="head-actions">
+            <button class="ghost" id="catBudgetEdit" type="button">分类</button>
+            <button class="ghost" id="budgetEdit" type="button">设置</button>
+          </div>
+        </div>
+        <div class="budgetnumbers"><strong id="budgetSpent">¥ 0.00</strong><span id="budgetLimit">未设置预算</span></div>
+        <div class="track"><i id="budgetBar"></i></div>
+        <div class="budgetfoot" id="budgetFoot">设置月预算，掌握支出节奏</div>
+        <form class="inline-form" id="budgetForm" hidden>
+          <label>预算金额 <input id="budgetInput" type="number" min="0" step="0.01" placeholder="例如 5000"></label>
+          <div class="form-actions">
+            <button class="ghost" type="button" id="budgetCancel">取消</button>
+            <button class="primary small" type="submit">保存预算</button>
+          </div>
+        </form>
+        <div class="cat-budgets" id="categoryBudgets"></div>
+        <form class="inline-form" id="catBudgetForm" hidden>
+          <label>分类 <select id="catBudgetCategory"></select></label>
+          <label>月预算 <input id="catBudgetInput" type="number" min="1" step="1" placeholder="例如 1200"></label>
+          <div class="form-actions">
+            <button class="ghost" type="button" id="catBudgetCancel">取消</button>
+            <button class="primary small" type="submit">保存</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="cardhead">
+          <div><b>支出分类</b><small>看清每一笔流向</small></div>
+          <span class="muted" id="categoryTotal"></span>
+        </div>
+        <div id="categoryBreakdown" class="cats"></div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="cardhead"><div><b>支出趋势</b><small>本月每日支出</small></div><span class="muted" id="trendPeak"></span></div>
+        <div id="trendChart" class="chart"></div>
+      </div>
+
+      <div class="card insight">
+        <div class="spark">✳</div>
+        <div class="insightbody">
+          <div class="cardhead"><div><b>小满观察</b><small>按当前账单计算</small></div></div>
+          <p id="insightText">记录几笔账单后，小满会帮你梳理消费重点。</p>
+          <div class="chips">
+            <button class="chip" type="button" data-ask="这个月钱主要花在哪了？" data-mode="ask">钱花在哪了 <span>↗</span></button>
+            <button class="chip" type="button" data-ask="帮我分析本月消费结构，并给出建议" data-mode="analyze">让小满分析 <span>↗</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title"><div><h2>最近账单</h2><span>每一笔都心中有数</span></div><button class="link" type="button" data-go="bills">全部 ›</button></div>
+      <section class="bills" id="recentBills"></section>
+    </section>
+
+    <!-- 账单 -->
+    <section class="view" data-view="bills">
+      <div class="section-title">
+        <div><h2>账单</h2><span id="billsCaption">按月份查看每一笔</span></div>
+        <button class="link" type="button" id="exportBtn">导出 CSV</button>
+      </div>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="搜商户或分类" aria-label="搜索账单">
+        <button class="ghost" id="filterExpense" type="button" data-only="0">只看支出</button>
+      </div>
+      <section class="bills" id="billsList"></section>
+      <div class="empty" id="billsEmpty" hidden>这个月还没有账单，去「记账」说一句吧</div>
+    </section>
+
+    <!-- 记账 -->
+    <section class="view" data-view="voice">
+      <div class="section-title">
+        <div><h2>记一笔</h2><span>说一句，或者手动填</span></div>
+        <span class="pill" id="entryModePill">语音记账</span>
+      </div>
+
+      <div class="voice-card">
+        <button class="mic" id="micBtn" type="button" aria-label="开始语音记账">
+          <span class="mic-icon">🎙</span>
+          <span class="mic-ring"></span>
+        </button>
+        <p class="voice-state" id="voiceState">点一下，说出这笔账</p>
+        <p class="voice-transcript" id="voiceTranscript">比如：“今天午饭牛肉面 38”“地铁 6 块”“发工资 8500”</p>
+        <div class="chips" id="voiceExamples">
+          <button class="chip" type="button" data-say="今天午饭牛肉面 38">午饭 38</button>
+          <button class="chip" type="button" data-say="打车花了 26 块">打车 26</button>
+          <button class="chip" type="button" data-say="发工资 8500">工资 8500</button>
+        </div>
+      </div>
+
+      <div class="card draft" id="draftCard" hidden>
+        <div class="cardhead">
+          <div><b>小满整理好了</b><small>确认后写入本机账本</small></div>
+          <span class="pill soft" id="draftSource">智能体</span>
+        </div>
+        <div class="draft-body">
+          <strong id="draftAmount">¥ 0.00</strong>
+          <div class="draft-meta"><span id="draftCategory">餐饮</span><span id="draftDate">今天</span><span id="draftNote">备注</span></div>
+        </div>
+        <div class="form-actions">
+          <button class="ghost" type="button" id="draftDiscard">不用了</button>
+          <button class="primary" type="button" id="draftSave">确认记账</button>
+        </div>
+      </div>
+
+      <form class="card" id="entryForm">
+        <div class="cardhead">
+          <div><b id="entryTitle">手动填写</b><small>金额、分类、日期都可以改</small></div>
+          <button class="link" type="button" id="entryReset" hidden>取消编辑</button>
+        </div>
+        <div class="seg" id="entryType">
+          <button type="button" class="seg-btn active" data-type="expense">支出</button>
+          <button type="button" class="seg-btn" data-type="income">收入</button>
+        </div>
+        <label class="amount-field">¥ <input id="entryAmount" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" required></label>
+        <div class="cat-picker" id="entryCategory"></div>
+        <div class="entry-grid">
+          <label>日期<input id="entryDate" type="date" required></label>
+          <label>备注<input id="entryNote" placeholder="例如：午餐" maxlength="30"></label>
+        </div>
+        <button class="primary block" type="submit">保存账单</button>
+      </form>
+    </section>
+
+    <!-- 小满 -->
+    <section class="view agent" data-view="agent">
+      <div class="agent-head">
+        <div class="seg" id="agentModes">
+          <button type="button" class="seg-btn active" data-mode="ask">问答</button>
+          <button type="button" class="seg-btn" data-mode="analyze">分析</button>
+        </div>
+        <div class="agent-actions">
+          <button class="ghost small" type="button" id="agentThreadsBtn" aria-expanded="false">对话 ›</button>
+          <button class="ghost small" type="button" id="agentNewThread">新对话</button>
+        </div>
+      </div>
+      <div class="thread-strip" id="agentThreads" hidden></div>
+      <div class="agent-status" id="agentStatus"><i class="dot"></i><span>正在连接小满…</span></div>
+
+      <div class="messages" id="agentMessages">
+        <div class="agent-empty" id="agentEmpty">
+          <div class="agent-empty-mark">✳</div>
+          <b>小满在这里</b>
+          <p>账本只留在本机，我只读取这个月的汇总统计。可以问我钱花在哪、帮我做月度分析，或者直接说一笔账。</p>
+          <div class="chips">
+            <button class="chip" type="button" data-ask="这个月钱主要花在哪了？" data-mode="ask">钱花在哪了</button>
+            <button class="chip" type="button" data-ask="帮我分析本月消费结构，并给出建议" data-mode="analyze">月度分析</button>
+            <button class="chip" type="button" data-ask="本月预算还剩多少？" data-mode="ask">预算还剩多少</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="composer" id="agentForm">
+        <textarea id="agentInput" rows="1" placeholder="问问你的账本…" aria-label="输入问题"></textarea>
+        <button class="primary send" type="submit" id="agentSend" aria-label="发送">发送</button>
+        <button class="ghost send" type="button" id="agentStop" hidden>停止</button>
+      </form>
+      <p class="privacy">流式回答 · 工具卡片 · 图文图表｜默认上传聚合快照；「我的」里可控制是否允许工具查询逐笔明细。</p>
+    </section>
+
+    <!-- 我的 -->
+    <section class="view" data-view="mine">
+      <div class="section-title"><div><h2>数据与设置</h2><span>这一份账本属于你</span></div></div>
+      <div class="card">
+        <div class="cardhead"><div><b>智能体连接</b><small id="harnessCaption">Mastra Harness · 本机</small></div><span class="pill soft" id="harnessPill">未连接</span></div>
+        <p class="note" id="harnessNote">启动本机智能体服务后，「小满」对话与语音记账由 DeepSeek 模型驱动；服务不可用时退回本地规则。</p>
+        <div class="kv"><span>地址</span><b id="harnessUrl">—</b></div>
+        <div class="kv"><span>会话</span><b id="harnessSession">—</b></div>
+        <div class="kv"><span>线程</span><b id="harnessThread">—</b></div>
+      </div>
+      <div class="card actions-card">
+        <button class="settingsAction" type="button" id="exportBtn2">导出账单 CSV <span>›</span></button>
+        <button class="settingsAction" type="button" id="importCsvButton">从 CSV 导入账单 <span>›</span></button>
+        <input id="importCsv" type="file" accept=".csv,text/csv" hidden>
+        <button class="settingsAction danger" type="button" id="clearDemo">清除本机账单与预算 <span>›</span></button>
+      </div>
+      <div class="card" id="detailAccessCard">
+        <div class="cardhead"><div><b>详细账单授权</b><small id="detailAccessNote">工具可查询最近 500 笔账单，用于明细问答、重复检查与周期识别；仅本次会话使用。</small></div><button class="ghost" id="detailAccessToggle" type="button">已授权 · 点击关闭</button></div>
+      </div>
+      <div class="card" id="recurringCard">
+        <div class="cardhead"><div><b>周期账单</b><small>每月自动生成，可随时删除</small></div><button class="ghost" id="recurringToggle" type="button">添加</button></div>
+        <div class="recurring-list" id="recurringList"></div>
+        <form class="inline-form" id="recurringForm" hidden>
+          <label>名称 <input id="recurringName" maxlength="16" placeholder="例如：房租 / 会员"></label>
+          <div class="entry-grid">
+            <label>金额 <input id="recurringAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></label>
+            <label>每月几日 <input id="recurringDay" type="number" min="1" max="28" value="1"></label>
+          </div>
+          <label>分类 <select id="recurringCategory"></select></label>
+          <div class="form-actions">
+            <button class="ghost" type="button" id="recurringCancel">取消</button>
+            <button class="primary small" type="submit">保存</button>
+          </div>
+        </form>
+      </div>
+      <div class="card note-card">
+        <b>本地优先</b>
+        <p>账单、预算只写在当前浏览器的 localStorage，不上传、不跨设备同步。语音识别由浏览器完成，音频不经过小满服务；对话只发送所选月份的聚合快照。HTTPS 模式下页面与智能体同源，手机麦克风可用。</p>
+      </div>
+      <div class="card version-card" id="versionCard">
+        <div class="cardhead"><div><b>版本管理</b><small id="versionMeta">正在读取版本信息…</small></div><span class="pill soft" id="versionPill">v—</span></div>
+        <p class="note" id="versionSummary">版本信息用于追踪网页版的发布记录。</p>
+        <div class="changelog" id="changelog"></div>
+        <div class="form-actions version-actions">
+          <button class="ghost" id="checkUpdate" type="button">检查更新</button>
+          <button class="ghost" id="copyVersion" type="button">复制版本信息</button>
+        </div>
+      </div>
+      <p class="version" id="footerVersion">小满记账 · 网页体验版 · Harness</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button type="button" data-go="home" class="active"><i>⌂</i><span>首页</span></button>
+    <button type="button" data-go="bills"><i>▤</i><span>账单</span></button>
+    <button type="button" class="fab" data-go="voice" aria-label="记账"><i>＋</i></button>
+    <button type="button" data-go="agent"><i>✳</i><span>小满</span></button>
+    <button type="button" data-go="mine"><i>◉</i><span>我的</span></button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button id="undoDelete" type="button">撤销</button></div>
+</div>
+<script src="app.js"></script>
+<script src="harness.js"></script>
+<script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
+</body>
+</html>

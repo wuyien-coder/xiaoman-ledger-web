@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "code": 1,
+  "releasedAt": "2026-12-04T14:20:00+08:00",
+  "channel": "local",
+  "summary": "网页版首个可管理版本：HTTPS 局域网访问、流式图文智能体、明细工具与本地记账能力。",
+  "changes": [
+    { "type": "feat", "text": "HTTPS 局域网访问，手机麦克风可用；智能体 API 走同源代理" },
+    { "type": "feat", "text": "智能体流式回复 + 图表卡 + 明细卡 + 预算草稿卡" },
+    { "type": "feat", "text": "趋势、预算、环比、异常、画图、逐笔搜索、商户汇总、重复检查、周期识别工具" },
+    { "type": "feat", "text": "分类预算、周期账单、每日支出趋势图" },
+    { "type": "feat", "text": "详细账单授权开关，默认开启、随时可关" },
+    { "type": "fix", "text": "修复工具卡停留在“正在…”及流式渲染冲掉卡片的问题" }
+  ],
+  "compatibility": {
+    "androidApp": ">=1.1.1",
+    "mastra": ">=1.87.0",
+    "browser": "Chrome / Edge 支持语音识别"
+  }
+}
